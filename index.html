@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chimney Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf4;--panel:#fff;--text:#18222f;--muted:#5b6778;--line:#cfd8e4;--ok:#17a05d;--warn:#d98200;--bad:#d9412f;--co:#7a45e0;--knob:#18222f;--accent:#f07b1d;
+--f:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--panel:#182234;--text:#eaf0f8;--muted:#98a8be;--line:#2a3951;--ok:#4fd88a;--warn:#ffb340;--bad:#ff6f61;--co:#b48bff;--knob:#eaf0f8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1522;--panel:#182234;--text:#eaf0f8;--muted:#98a8be;--line:#2a3951;--ok:#4fd88a;--warn:#ffb340;--bad:#ff6f61;--co:#b48bff;--knob:#eaf0f8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--f);font-weight:500;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+main{max-width:560px;margin:0 auto;height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+header{flex:none;display:flex;align-items:center;gap:10px;font-size:.95rem;white-space:nowrap}
+h1{font-size:1.15rem;margin:0 auto 0 0;font-weight:600}
+#lvl{color:var(--muted)}
+header b{font-weight:600}
+.pill{font:inherit;font-size:.85rem;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+@media (max-width:440px){h1{display:none}#lvl{margin-right:auto}}
+.wrap{position:relative;flex:1 1 0;min-height:0;border-radius:14px;overflow:hidden;background:#0e1a2e;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,12,20,.88);padding:10px}
+#ov[hidden]{display:none}
+.card{background:var(--panel);border-radius:14px;padding:12px 16px;max-width:400px;width:100%;max-height:100%;overflow-y:auto}
+.card h2{margin:0 0 4px;font-size:1.2rem;font-weight:600}
+.card p,.card li{line-height:1.35;font-size:.88rem;margin:4px 0}
+.card ul{margin:2px 0;padding-left:18px}
+.card .big{font-size:1.7rem;font-weight:600;margin:2px 0}
+.why{border-left:4px solid var(--accent);padding-left:10px}
+.card button{font:inherit;font-weight:600;padding:8px 18px;border-radius:12px;border:0;background:var(--accent);color:#fff;margin:6px 8px 0 0;cursor:pointer;font-size:.95rem}
+.card button.alt{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.good{color:var(--ok)}.weak{color:var(--warn)}.badc{color:var(--bad)}
+.deck{flex:none;display:grid;grid-template-columns:74px 1fr 74px;gap:8px}
+.lev{background:var(--panel);border-radius:14px;padding:6px 4px;text-align:center;font-size:.72rem;color:var(--muted)}
+.lev b{display:block;color:var(--text);font-size:.82rem;font-weight:600}
+.track{position:relative;width:28px;height:72px;margin:12px auto 12px;border-radius:14px;background:var(--line);touch-action:none;cursor:ns-resize}
+.tf{position:absolute;left:0;right:0;bottom:0;border-radius:14px;background:var(--accent);opacity:.55}
+.knob{position:absolute;left:50%;width:52px;height:22px;margin-left:-26px;margin-bottom:-11px;border-radius:11px;background:var(--knob);box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.knob::after{content:"";position:absolute;left:12px;right:12px;top:9px;height:3px;border-radius:2px;background:var(--panel);opacity:.5}
+.lev:focus-visible{outline:3px solid var(--ok)}
+.mid{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cell{background:var(--panel);border-radius:12px;padding:3px 6px;text-align:center}
+.cell small{display:block;color:var(--muted);font-size:.64rem;line-height:1.1}
+.cell b{font-size:1rem;font-weight:600;line-height:1.1}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:.7rem;color:var(--muted)}
+.row b{font-size:.82rem;font-weight:600}
+.bal{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--warn),var(--line) 30%,var(--line) 70%,var(--bad));margin:2px 3px}
+.band{position:absolute;top:0;bottom:0;background:var(--ok);border-radius:5px}
+.ndl{position:absolute;top:-3px;width:5px;height:16px;margin-left:-2.5px;border-radius:3px;background:var(--text)}
+.ends{display:flex;justify-content:space-between;font-size:.58rem;color:var(--muted);line-height:1}
+.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.64rem;color:var(--muted)}
+.mt{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:2px}
+.mf{height:100%;width:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#cv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,12,20,.94);padding:10px;z-index:5}#cv[hidden]{display:none}
+.log{margin:4px 0;padding-left:20px}.log li{margin:6px 0}.log em{display:block;color:var(--muted);font-style:normal;font-size:.8rem}
+.card input{font:inherit;width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);margin:4px 0;-webkit-user-select:text;user-select:text}
+.card a{color:var(--accent);font-weight:600}.card .m{color:var(--muted);font-size:.8rem}#ct{-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Chimney Rush</h1><span id="lvl">Level 1</span><b id="time">35s</b><b id="score">0 pts</b><button class="pill" id="rulesBtn">Rules</button><button class="pill" id="citeBtn">Citation</button></header>
+<div class="wrap">
+<canvas id="c" width="400" height="460" aria-label="Cutaway of a cabin with a fireplace, chimney, damper, air intake, CO alarm and a draft gauge"></canvas>
+<div id="ov"></div><div id="cv" hidden></div>
+</div>
+<div class="deck">
+<div class="lev" id="levD" tabindex="0" aria-label="Chimney damper lever. W and S keys."><b>Damper</b><div class="track"><div class="tf"></div><div class="knob"></div></div><span class="v">0%</span></div>
+<div class="mid">
+<div class="cells"><div class="cell"><small>Draft</small><b id="rDraft">0%</b></div><div class="cell"><small>Flue temp</small><b id="rTemp">0%</b></div></div>
+<div class="row"><span>Balance</span><b id="rAir">-</b></div>
+<div class="bal" id="bal"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
+<div class="ends"><span>SPILLING</span><span>STARVED</span></div>
+<div class="ms"><div>Smoke<div class="mt"><div class="mf" id="mSmoke" style="background:var(--warn)"></div></div></div><div>Overheat<div class="mt"><div class="mf" id="mBurn" style="background:var(--bad)"></div></div></div><div>CO gas<div class="mt"><div class="mf" id="mCo" style="background:var(--co)"></div></div></div></div>
+</div>
+<div class="lev" id="levA" tabindex="0" aria-label="Air intake lever. Up and down arrow keys."><b>Intake</b><div class="track"><div class="tf"></div><div class="knob"></div></div><span class="v">0%</span></div>
+</div>
+</main>
+<script>
+(function(){
+var cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
+var dpr=Math.min(window.devicePixelRatio||1,2);cv.width=400*dpr;cv.height=460*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+var $=function(i){return document.getElementById(i)},cl=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var LV=[
+{n:'Autumn',se:'Autumn',out:8,wind:0,drift:0,slew:2.4,tol:.34,hw:18,amp:12,per:16,fr:.3,tl:.35,sk:.25,co:.3,bk:.2,t0:12,f0:18,ev:[],sky:['#2a1a30','#7a4a45'],gr:'#5a4128',tip:'Mild air outside gives a moderate draft. The green zone drifts as the house’s heat demand changes, so keep following it with both levers.'},
+{n:'Spring',se:'Spring',out:12,wind:0,drift:0,slew:2.2,tol:.3,hw:16,amp:14,per:15,fr:.4,tl:.45,sk:.3,co:.4,bk:.3,t0:45,f0:45,ev:['rain','rain'],sky:['#10283a','#3a6a78'],gr:'#2f5a3a',tip:'Rain showers cool the flue, and a cooler flue pulls less. Open up when the rain arrives.'},
+{n:'Summer',se:'Summer',out:28,wind:.12,drift:0,slew:2,tol:.27,hw:15,amp:16,per:13,fr:.5,tl:.55,sk:.35,co:.5,bk:.4,t0:45,f0:45,ev:['thunder','rain','thunder'],sky:['#1a1a3a','#4a3a6a'],gr:'#3a6a38',tip:'Warm outdoor air is light, so the gap with the flue is small and the draft is weak: the damper needs to sit wider. Thunderstorm gusts add sudden dips.'},
+{n:'Winter',se:'Winter',out:-10,wind:.12,drift:.05,slew:1.8,tol:.25,hw:13,amp:17,per:11.5,fr:.55,tl:.6,sk:.45,co:.6,bk:.5,t0:45,f0:45,ev:['snow','snow'],sky:['#0c1626','#26385a'],gr:'#8fa6c4',tip:'Cold outdoor air is dense, so a hot flue pulls hard and a small move goes a long way. Snow can block part of the flue, and soot slowly creeps the levers.'},
+{n:'Deep Winter',se:'Winter',out:-18,wind:.18,drift:.07,slew:1.6,tol:.22,hw:12,amp:18,per:10,fr:.6,tl:.65,sk:.6,co:.7,bk:.6,t0:45,f0:45,ev:['snow','thunder','snow'],sky:['#0a1020','#202a44'],gr:'#8fa6c4',tip:'Colder still: a very strong draft, with snow storms, thunder and creeping soot all in one night.'}];
+var ROUND=35,RANKS=[[1500,'Chimney Wizard'],[1000,'Draft Master'],[700,'Chimney Tech'],[400,'Draft Rookie'],[200,'Fire Watcher'],[100,'Homeowner']];
+var st='menu',li=0,total=0,S,T={d:.5,a:.5},K={dU:0,dD:0,aU:0,aD:0},smoke=[],air=[],spark=[],room=[],wx=[],last=0,stars=[];
+for(var i=0;i<34;i++)stars.push([Math.random()*400,Math.random()*190,Math.random()*1.3+.3,Math.random()*6]);
+function rank(s){for(var i=0;i<RANKS.length;i++)if(s>=RANKS[i][0])return RANKS[i][1];return 'No rank yet'}
+function blank(L){return {ph:Math.random()*6.28,c:55,zlo:37,zhi:73,tf:80,oc:0,flash:0,dip:0,act:null,warn:null,wlead:0,ev:[],evBad:{rain:0,thunder:0,snow:0},d:.3,a:.3,fire:L.f0,temp:L.t0,smoke:0,burn:0,t:0,pts:0,zone:0,low:0,high:0,spill:0,starve:0,co:0,coT:0,wind:1,draft:0,flue:0,ox:0,end:null}}
+var DUR={rain:7,thunder:6,snow:8};
+function genEv(L){var n=L.ev.length,e=[],slot=(ROUND-8)/Math.max(1,n);for(var k=0;k<n;k++){var d=DUR[L.ev[k]];e.push({tp:L.ev[k],d:d,st:6+k*slot+Math.random()*Math.max(0,slot-d-3)})}S.ev=e}
+function newRound(){var L=LV[li];S=blank(L);genEv(L);T.d=.3;T.a=.3;smoke=[];air=[];spark=[];room=[];wx=[];st='intro';show('<h2>Level '+(li+1)+': '+L.se+', '+L.out+'\u00b0C</h2><p>'+L.tip+'</p><button id="gl">Go</button>');$('gl').onclick=function(){ov.hidden=true;st='play'};$('lvl').textContent='Lv '+(li+1)+' \u00b7 '+L.se+' \u00b7 '+L.out+'\u00b0C'}
+function show(h){ov.innerHTML='<div class="card">'+h+'</div>';ov.hidden=false}
+var RULES='<p><b>Goal:</b> keep the <b>Draft</b> needle inside the <b class="good">green zone</b>, which moves as the house’s heat demand changes, while the <b>Balance</b> bar stays green too. You score only when both are good.</p><p><b>Two levers, used together:</b></p><ul><li><b>Damper</b> (top of chimney) lets smoke out. More open means a stronger pull up the flue.</li><li><b>Intake</b> (by the fire) lets fresh air in. More open means more oxygen.</li></ul><p><b>What goes wrong:</b></p><ul><li>Intake much wider than the pull: <b class="weak">SPILLING</b>. Smoke is pushed into the room.</li><li>Damper much wider than the intake: <b class="weak">STARVED</b>. The fire cools, so the chimney pulls less, and it burns badly and makes <b class="badc">carbon monoxide (CO)</b>.</li><li>CO has no color or smell. Only the wall alarm shows it. If the CO bar fills, the round ends.</li><li>Draft too low: smoke builds. Too high: <b class="badc">OVERDRAFT</b> and the fire runs away.</li></ul><p><b>The twist:</b> a hotter chimney pulls harder, so the draft keeps changing on its own. Keep nudging both levers. Each level is a new season. Draft comes from the gap between flue and outdoor temperature (the stack effect), so winter pulls hard and summer pulls weakly. Rain, thunderstorms and snow storms hit mid-round, with a 2-second warning. Later levels add soot that slowly creeps the levers.</p><p>Drag the levers, or use W/S (damper) and ↑/↓ (intake).</p>';
+var WHY={rain:'Rain cooled the flue, so the warm column of air lost lift and the draft sagged until you opened up.',thunder:'Storm gusts and sudden pressure dips push and pull on the chimney top, so the draft surged and sagged faster than a fixed setting could handle.',snow:'Snow piling on the cap blocks part of the flue while the cold air outside pulls harder, so the same lever settings gave a weaker, jumpier draft.'};
+function menu(){st='menu';li=0;total=0;show('<h2>How to play</h2>'+RULES+'<p>5 levels, '+ROUND+' seconds each.</p><button id="go">Start</button>');$('go').onclick=newRound}
+function rules(){if(st!=='play')return;st='pause';show('<h2>Rules</h2>'+RULES+'<button id="rs">Back to the fire</button>');$('rs').onclick=function(){ov.hidden=true;st='play'}}
+$('rulesBtn').onclick=rules;
+var CITE='Anthropic. (2026). Claude (Claude Sonnet 5.5) [Large language model]. Used on November 23, 2026, to design and code the “Chimney Rush” game from the student’s concept. The student’s follow-up prompts and the changes made are listed in the AI use log.';
+var LOG=[['make it harder explain the ruls game is too simple like they should have to control two elements at the same time, also make it look less ugly','Added the damper and intake levers, the Balance bar, a rules screen and a new look.'],['try to make it more condesnded so it can all fit on one full screen, also add carbon monoxide posening','Compacted the layout to one screen and added the CO gas meter and wall alarm.'],['can you add seasons and wather events eg snow storms and like thuderstorms','Added five seasons and rain, thunderstorm and snow storm events.'],['level 5 is imposible, sasons dont really do annything scientific, first few are boring last two are too hard like its just kidna a wtching simulator after you have the right setting in the first too levels','Added a moving heat-demand target, stack-effect physics tied to outdoor temperature, season intro cards and a gentler level 5.'],['can you add a citation button that links this chat excluding the first message i sent you','Added this Citation panel.']];
+function cite(){var wasPlay=st==='play';if(wasPlay)st='pause';var cv=$('cv');
+cv.innerHTML='<div class="card"><h2>Citation</h2><p id="ct">'+CITE+'</p><button id="cc">Copy citation</button><h2 style="margin-top:10px">AI use log</h2><p class="m">Prompts after the first message, with what each one changed.</p><ol class="log">'+LOG.map(function(x){return '<li>“'+x[0]+'”<em>'+x[1]+'</em></li>'}).join('')+'</ol><p><b>Chat link</b></p><input id="cl" placeholder="Paste your shared chat link here" aria-label="Shared chat link"><p><a id="ca" target="_blank" rel="noopener" hidden>Open chat link</a></p><p class="m">The game can’t create the link itself. Use Share in Claude, then paste it here. A shared link shows the whole chat, so the log above is the part after your first message.</p><button id="cx" class="alt">Close</button></div>';
+cv.hidden=false;
+$('cc').onclick=function(){var b=$('cc');try{navigator.clipboard.writeText(CITE).then(function(){b.textContent='Copied'},function(){sel()})}catch(e){sel()}function sel(){var r=document.createRange();r.selectNodeContents($('ct'));var g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='Selected, press copy'}};
+$('cl').oninput=function(){var v=this.value.trim(),a=$('ca'),ok=/^https:\/\/claude\.ai\//.test(v);a.hidden=!ok;if(ok)a.href=v};
+$('cx').onclick=function(){cv.hidden=true;if(wasPlay)st='play'}}
+$('citeBtn').onclick=cite;
+function endRound(r){S.end=r;st='result';total+=Math.round(S.pts);
+var pct=Math.round(S.zone/Math.max(S.t,.1)*100),m=Math.max(S.low,S.high,S.spill,S.starve),why;
+if(m<S.t*.2)why='Hot air is lighter than cool room air, so it rises and leaves lower pressure at the fire, and room air rushing in to fill that gap is the draft.';
+else if(m===S.spill)why='The intake was open wider than the chimney could pull, so extra air flooded in and pushed smoke back into the room.';
+else if(m===S.starve)why='The damper was open far wider than the intake, so the flue pulled harder than the fire could be fed, the fire cooled, and a cooler chimney pulls less.';
+else if(m===S.low)why='A cool flue holds less rising air, so with both levers too closed the pull faded and smoke had nothing to carry it out.';
+else why='A hot flue pulls harder, which feeds the fire, which heats the flue more, so an open damper creates a runaway draft.';
+var wk='',wm=0;for(var q in S.evBad)if(S.evBad[q]>wm){wm=S.evBad[q];wk=q}
+if(wm>S.t*.15&&wm>=m)why=WHY[wk];
+if(r==='co')why='A starved fire burns incompletely and makes carbon monoxide, a colorless, odorless gas that leaks into the room and can only be spotted by a CO alarm.';
+var head=r==='co'?'CO alarm! Evacuate!':r==='smoke'?'Smoke-out!':r==='burn'?'Overdraft burn-out!':'Round complete',lastL=li===LV.length-1;
+show('<h2>'+head+'</h2><p class="big">+'+Math.round(S.pts)+' pts</p><p>Balanced and in the green zone '+pct+'% of the round. Total: '+total+'.</p><p id="wy" class="why" hidden>'+why+'</p><button id="wb" class="alt">Why?</button><button id="nx">'+(lastL?'See rank':'Next level')+'</button>');
+$('wb').onclick=function(){$('wy').hidden=false;$('wb').hidden=true};
+$('nx').onclick=function(){if(lastL)final();else{li++;newRound()}}}
+function final(){st='menu';show('<h2>Final rank</h2><p class="big">'+rank(total)+'</p><p>Total score: '+total+'</p><p>Ranks start at 100 (Homeowner) and top out at 1500+ (Chimney Wizard).</p><button id="again">Play again</button>');$('again').onclick=function(){li=0;total=0;newRound()}}
+function upd(dt){
+var L=LV[li];S.t+=dt;
+T.d=cl(T.d+(K.dU-K.dD)*.9*dt,0,1);T.a=cl(T.a+(K.aU-K.aD)*.9*dt,0,1);
+if(L.drift){var dd=L.drift*(Math.sin(S.t*.8+1)*.6+Math.sin(S.t*2.1)*.4-.3),da=L.drift*(Math.sin(S.t*.6+2)*.6+Math.sin(S.t*1.7+5)*.4);
+T.d=cl(T.d+dd*dt,0,1);S.d+=dd*dt;T.a=cl(T.a+da*dt,0,1);S.a+=da*dt}
+S.d=cl(S.d+cl(T.d-S.d,-L.slew*dt,L.slew*dt),0,1);S.a=cl(S.a+cl(T.a-S.a,-L.slew*dt,L.slew*dt),0,1);
+var act=null,wn=null;for(var k=0;k<S.ev.length;k++){var e=S.ev[k];if(S.t>=e.st&&S.t<e.st+e.d)act=e;else if(S.t<e.st&&e.st-S.t<=2&&!wn)wn=e}
+S.act=act?act.tp:null;S.warn=wn;S.wlead=wn?wn.st-S.t:0;S.oc+=((act?1:0)-S.oc)*Math.min(1,2*dt);
+var tp=S.act,exw=tp==='thunder'?.25:tp==='snow'?.15:0,evL=tp==='rain'?.92:tp==='snow'?.88:1;
+if(tp==='thunder'&&S.dip<.2&&Math.random()<dt*.55){S.flash=1;S.dip=1;S.bx=60+Math.random()*200}
+S.flash=Math.max(0,S.flash-3*dt);S.dip=Math.max(0,S.dip-1.6*dt);
+if(tp==='rain')S.temp=Math.max(0,S.temp-2*dt);
+var wa=L.wind+exw;S.wind=wa?1+wa*(Math.sin(S.t*.9)*.6+Math.sin(S.t*(tp==='thunder'?4.1:2.3)+1)*.4):1;
+var Tf=L.out+20+S.temp*2.3;S.tf=Tf;S.c=cl(55+L.amp*(Math.sin(6.2832*S.t/L.per+S.ph)*.65+Math.sin(6.2832*S.t/(L.per*.43)+S.ph*2)*.35),42,68);S.zlo=S.c-L.hw;S.zhi=S.c+L.hw;
+var lift=(1/(L.out+273)-1/(Tf+273))/.0015*S.wind*evL*(1-.3*S.dip),flue=S.d*lift,sup=S.a,ox=Math.min(flue,sup);
+S.flue=flue;S.ox=ox;S.draft=cl(flue*100,0,100);var draft=S.draft;
+var ft=cl((ox-.1)/1,0,1)*100;S.fire=cl(S.fire+(ft-S.fire)*L.fr*dt,4,100);S.temp+=(S.fire-S.temp)*L.tl*dt;
+var imb=sup-flue;S.imb=imb;S.spl=Math.max(0,imb-L.tol);S.stv=Math.max(0,-imb-L.tol);
+var bal=!S.spl&&!S.stv,inz=Math.abs(draft-S.c)<=L.hw;
+if(inz&&bal){S.pts+=5*(li+1)*dt;S.zone+=dt}
+if(tp&&!(inz&&bal))S.evBad[tp]+=dt;
+if(draft<S.zlo)S.low+=dt;if(draft>S.zhi)S.high+=dt;if(S.spl)S.spill+=dt;if(S.stv)S.starve+=dt;
+var def=Math.max(0,(30-draft)/30),m=Math.max(def,Math.min(1,S.spl/.35));
+S.smoke=cl(S.smoke+(m>0?m*L.sk*20*dt:-8*dt),0,100);
+var ex=Math.max(0,(draft-85)/15);S.burn=cl(S.burn+(ex>0?ex*L.bk*50*dt:-8*dt),0,100);
+var sf=Math.min(1,S.stv/.35),cg=sf+(S.smoke>30?.5:0);S.co=cl(S.co+(cg>0?cg*L.co*22*dt:-5*dt),0,100);if(S.co>40)S.coT+=dt;
+if(S.co>=100)return endRound('co');if(S.smoke>=100)return endRound('smoke');if(S.burn>=100)return endRound('burn');if(S.t>=ROUND)return endRound('time');
+}
+function spawn(dt){
+var f=S.fire,R=Math.random;
+smoke.length<150&&R()<dt*(6+f*.35)&&smoke.push({x:250+R()*20,y:392,l:1,w:R()*6.28});
+air.length<44&&R()<dt*(3+S.a*26)&&air.push({x:2,y:398+R()*16,p:0,y0:0});
+if(S.draft>85&&R()<dt*30)spark.push({x:255+R()*10,y:392,vx:(R()-.5)*40,vy:-80-R()*80,l:1});
+if(S.act&&wx.length<170){var nw=Math.floor(dt*(S.act==='snow'?50:130)+R());for(var u=0;u<nw;u++)wx.push(S.act==='snow'?{k:'s',x:R()*420-10,y:-5,vx:-15+R()*30,vy:35+R()*30,w:R()*6}:{k:'r',x:R()*440,y:-5,vx:-45,vy:380+R()*120})}
+var sp=S.smoke*.3+(S.spl||0)*60;if(sp>2&&R()<dt*sp)room.push({x:232,y:396,vx:-12-R()*25,vy:-R()*12,l:1});
+}
+function move(dt){
+var p,i;
+for(i=smoke.length-1;i>=0;i--){p=smoke[i];p.w+=dt*3;p.x+=Math.sin(p.w)*8*dt+(S.wind-1)*20*dt;p.y-=(10+S.draft*1.6)*dt*(.8+Math.sin(p.w*.5)*.2);
+if(p.y<86&&S.d<.35)p.l-=dt*3;if(p.y<30||p.l<=0)smoke.splice(i,1)}
+for(i=air.length-1;i>=0;i--){p=air[i];if(!p.y0)p.y0=p.y;p.p+=dt*(.12+S.ox*1.3);var q=Math.min(1,p.p);p.x=2+233*q;p.y=p.y0+(402-p.y0)*q-Math.sin(Math.PI*q)*22;if(p.p>=1)air.splice(i,1)}
+for(i=spark.length-1;i>=0;i--){p=spark[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.l-=dt*.8;if(p.l<=0||p.y<20)spark.splice(i,1)}
+for(i=wx.length-1;i>=0;i--){p=wx[i];p.w=(p.w||0)+dt*2;p.x+=p.vx*dt+(p.k==='s'?Math.sin(p.w)*10*dt:0);p.y+=p.vy*dt;if(p.y>432)wx.splice(i,1)}
+for(i=room.length-1;i>=0;i--){p=room[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*.35;if(p.l<=0)room.splice(i,1)}
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+var FONT='"Fredoka","Trebuchet MS",sans-serif';
+function draw(){
+var L=LV[li],t=S.temp/100,f=S.fire/100,g,i,p;
+g=ctx.createLinearGradient(0,0,0,460);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,400,460);
+ctx.fillStyle='#fff';for(i=0;i<stars.length;i++){ctx.globalAlpha=(.35+.35*Math.sin(S.t*1.5+stars[i][3]))*(1-(S.oc||0));ctx.beginPath();ctx.arc(stars[i][0],stars[i][1],stars[i][2],0,6.3);ctx.fill()}ctx.globalAlpha=1;
+var oc=S.oc||0;if(oc>.02){ctx.fillStyle='rgba(28,34,50,'+(.92*oc)+')';[[60,30,74,28],[150,22,84,30],[250,34,92,32],[345,24,72,28],[200,46,104,24]].forEach(function(c){ctx.beginPath();ctx.ellipse(c[0],c[1],c[2],c[3],0,0,6.3);ctx.fill()})}
+ctx.fillStyle=L.gr;ctx.fillRect(0,430,400,30);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,430,400,4);
+// walls with planks
+ctx.fillStyle='#5b4535';ctx.fillRect(14,200,306,232);
+ctx.fillStyle='#4a3829';for(i=0;i<12;i++)ctx.fillRect(14,208+i*19,306,2);
+// interior cutaway
+ctx.fillStyle='#3a2e3b';rr(30,214,200,206,8);ctx.fill();
+ctx.fillStyle='#2a2029';ctx.fillRect(30,408,200,12);
+// window glows with fire
+ctx.fillStyle='#16233d';rr(52,250,84,70,6);ctx.fill();
+ctx.fillStyle='rgba(255,170,70,'+(.1+f*.55)+')';rr(55,253,78,64,4);ctx.fill();
+ctx.fillStyle='#16233d';ctx.fillRect(92,253,3,64);ctx.fillRect(55,283,78,3);
+// roof
+ctx.fillStyle='#2a3350';ctx.beginPath();ctx.moveTo(-2,204);ctx.lineTo(167,104);ctx.lineTo(336,204);ctx.closePath();ctx.fill();
+if(L.out<2){ctx.fillStyle='#dbe6f5';ctx.beginPath();ctx.moveTo(-2,204);ctx.lineTo(167,104);ctx.lineTo(176,110);ctx.lineTo(18,204);ctx.closePath();ctx.globalAlpha=.9;ctx.fill();ctx.globalAlpha=1}
+// chimney brick
+ctx.fillStyle='#a2604a';ctx.fillRect(236,66,50,366);
+ctx.fillStyle='#7f4938';for(i=0;i<37;i++){ctx.fillRect(236,66+i*10,50,1.5);for(var j=0;j<3;j++)ctx.fillRect(244+((i%2)?0:8)+j*16,66+i*10,1.5,10)}
+ctx.fillStyle='#6a3b2e';rr(229,58,64,11,3);ctx.fill();
+ctx.fillStyle='#1d1417';ctx.fillRect(245,72,32,338);
+g=ctx.createLinearGradient(0,412,0,72);g.addColorStop(0,'rgba(255,130,40,'+(.18+t*.55)+')');g.addColorStop(1,'rgba(255,130,40,'+(t*.22)+')');ctx.fillStyle=g;ctx.fillRect(245,72,32,338);
+// fireplace opening
+ctx.fillStyle='#8c8f9b';rr(214,376,52,56,6);ctx.fill();ctx.fillStyle='#120d10';rr(220,384,40,46,4);ctx.fill();
+// room haze
+if(S.smoke>0){ctx.fillStyle='rgba(160,160,172,'+(S.smoke/100*.5)+')';rr(30,214,184,206,8);ctx.fill()}
+// air particles
+ctx.fillStyle='rgba(130,200,255,.9)';for(i=0;i<air.length;i++){ctx.beginPath();ctx.arc(air[i].x,air[i].y,2.5,0,6.3);ctx.fill()}
+// intake vent on left wall
+ctx.fillStyle='#2a2f3d';rr(8,388,24,40,4);ctx.fill();
+ctx.strokeStyle='#c8d3e4';ctx.lineWidth=3;ctx.lineCap='round';
+for(i=0;i<4;i++){var a=(1-S.a)*Math.PI/2.1,cy=396+i*9;ctx.beginPath();ctx.moveTo(20-Math.cos(a)*9,cy-Math.sin(a)*5);ctx.lineTo(20+Math.cos(a)*9,cy+Math.sin(a)*5);ctx.stroke()}
+// fire glow + flames
+g=ctx.createRadialGradient(255,412,4,255,412,30+f*60);g.addColorStop(0,'rgba(255,150,50,'+(.15+f*.4)+')');g.addColorStop(1,'rgba(255,150,50,0)');ctx.fillStyle=g;ctx.fillRect(160,320,190,112);
+ctx.fillStyle='#4a2f1e';rr(232,420,40,9,3);ctx.fill();
+var fl=Math.sin(S.t*14)*2;
+for(i=0;i<3;i++){var h=(14+f*48)*(.7+.3*Math.sin(S.t*11+i*2)),w=10+f*8-i*2;
+ctx.fillStyle=['#ff5a1f','#ff9a1f','#ffe066'][i];ctx.beginPath();ctx.ellipse(255+fl*(i?1:.5),420-h/2,w*(1-i*.25),h*(1-i*.22)/1.6+4,0,0,6.3);ctx.fill()}
+// smoke
+for(i=0;i<smoke.length;i++){p=smoke[i];ctx.fillStyle='rgba(205,210,222,'+(.32*Math.max(0,p.l))+')';ctx.beginPath();ctx.arc(p.x,p.y,3+(392-p.y)/38,0,6.3);ctx.fill()}
+ctx.fillStyle='#ffc34d';for(i=0;i<spark.length;i++){ctx.globalAlpha=Math.max(0,spark[i].l);ctx.fillRect(spark[i].x,spark[i].y,2.5,2.5)}ctx.globalAlpha=1;
+for(i=0;i<room.length;i++){p=room[i];ctx.fillStyle='rgba(190,190,200,'+(.45*p.l)+')';ctx.beginPath();ctx.arc(p.x,p.y,5+(1-p.l)*14,0,6.3);ctx.fill()}
+// weather
+for(i=0;i<wx.length;i++){p=wx[i];if(p.k==='r'){ctx.strokeStyle='rgba(170,200,240,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+p.vx*.03,p.y+p.vy*.03);ctx.stroke()}else{ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.3);ctx.fill()}}
+if(S.flash>0){ctx.fillStyle='rgba(255,255,255,'+(.35*S.flash)+')';ctx.fillRect(0,0,400,460);if(S.flash>.55){var bx=S.bx||150;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx,40);ctx.lineTo(bx-12,90);ctx.lineTo(bx+6,120);ctx.lineTo(bx-10,170);ctx.lineTo(bx+4,200);ctx.stroke()}}
+// CO alarm on the wall (the gas itself is invisible)
+var co=S.co||0;ctx.fillStyle='#e9eef5';rr(156,232,54,26,6);ctx.fill();
+ctx.fillStyle=co<25?'#3fcf80':co<50?'#ffb340':(Math.floor(S.t*4)%2?'#ff4d3d':'#7a1d16');ctx.beginPath();ctx.arc(165,240,3.5,0,6.3);ctx.fill();
+ctx.fillStyle='#18222f';ctx.font='500 9px '+FONT;ctx.textAlign='left';ctx.fillText('CO alarm',172,241);ctx.font='600 11px '+FONT;ctx.textAlign='center';ctx.fillText(Math.round(co*3)+' ppm',183,254);
+if(co>50&&Math.floor(S.t*4)%2){ctx.strokeStyle='rgba(255,77,61,.85)';ctx.lineWidth=8;ctx.strokeRect(4,4,392,452)}
+// damper plate
+var ang=(1-S.d)*Math.PI/2;ctx.strokeStyle='#e4e9f2';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(261-Math.cos(ang)*14,82-Math.sin(ang)*14);ctx.lineTo(261+Math.cos(ang)*14,82+Math.sin(ang)*14);ctx.stroke();
+// wind
+if(L.wind||S.act){var wv=(S.wind-1)/(L.wind+.2);ctx.strokeStyle='rgba(200,220,255,.5)';ctx.lineWidth=2;for(i=0;i<3;i++){var wl=24+wv*14+i*6,wy=30+i*9;ctx.beginPath();ctx.moveTo(300-wl+((S.t*60+i*30)%40),wy);ctx.lineTo(300+((S.t*60+i*30)%40),wy);ctx.stroke()}}
+// labels
+ctx.font='500 12px '+FONT;ctx.textAlign='center';ctx.fillStyle='#dfe7f3';
+ctx.fillText('Damper '+Math.round(S.d*100)+'%',261,50);ctx.fillText('Intake '+Math.round(S.a*100)+'%',22,450);
+// gauge
+var gx=344,gy=62,gh=340,Y=function(v){return gy+gh-v/100*gh};
+ctx.fillStyle='rgba(8,12,20,.5)';rr(gx-14,gy-34,64,gh+66,14);ctx.fill();
+ctx.fillStyle='#dfe7f3';ctx.fillText('Draft',gx+14,gy-14);
+ctx.save();rr(gx,gy,28,gh,14);ctx.clip();
+ctx.fillStyle='#e8913a';ctx.fillRect(gx,Y(S.zlo),28,Y(0)-Y(S.zlo));
+ctx.fillStyle='#3fcf80';ctx.fillRect(gx,Y(S.zhi),28,Y(S.zlo)-Y(S.zhi));
+ctx.fillStyle='#e5544a';ctx.fillRect(gx,Y(100),28,Y(S.zhi)-Y(100));ctx.restore();
+var ny=Y(S.draft);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(gx-2,ny);ctx.lineTo(gx-12,ny-7);ctx.lineTo(gx-12,ny+7);ctx.closePath();ctx.fill();ctx.fillRect(gx-2,ny-1.5,32,3);
+ctx.font='500 10px '+FONT;ctx.fillStyle='#dfe7f3';ctx.fillText('SMOKE',gx+14,gy+gh+16);ctx.fillText('OVERDRAFT',gx+14,gy-2);
+var bt=S.act?(S.act==='thunder'?'\u26a1 Thunderstorm!':S.act==='snow'?'\u2744 Snow storm!':'\u2602 Rain shower'):S.warn?'\u26a0 '+({thunder:'Thunderstorm',snow:'Snow storm',rain:'Rain'}[S.warn.tp])+' in '+Math.ceil(S.wlead)+'s':'';
+if(bt){ctx.font='600 13px '+FONT;var tw=ctx.measureText(bt).width+22;ctx.fillStyle=S.act?'rgba(20,28,45,.88)':'rgba(217,130,0,.92)';rr(120-tw/2,8,tw,24,12);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(bt,120,25)}
+}
+function hud(){
+var L=LV[li],d=Math.round(S.draft);
+$('rDraft').textContent=d+'%';$('rTemp').textContent=Math.round(S.tf)+'\u00b0C';
+var a=$('rAir'),txt='GOOD',c='good';
+if(d<S.zlo){txt=d<30?'SMOKE!':'TOO LOW';c='weak'}else if(d>S.zhi){txt=d>85?'OVERDRAFT!':'TOO HIGH';c='badc'}else if(S.spl){txt='SPILLING';c='weak'}else if(S.stv){txt='STARVED';c='weak'}
+a.textContent=txt;a.className=c;
+$('score').textContent=(total+Math.round(S.pts))+' pts';$('time').textContent=Math.max(0,Math.ceil(ROUND-S.t))+'s';
+$('mSmoke').style.width=S.smoke+'%';$('mBurn').style.width=S.burn+'%';$('mCo').style.width=(S.co||0)+'%';
+var pos=cl(.5-(S.imb||0)/1.2,0,1),bw=L.tol*2/1.2;$('ndl').style.left=pos*100+'%';$('band').style.left=(50-bw*50)+'%';$('band').style.width=(bw*100)+'%';
+lev('levD',S.d);lev('levA',S.a);
+}
+function lev(id,v){var e=$(id);e.querySelector('.knob').style.bottom=v*100+'%';e.querySelector('.tf').style.height=v*100+'%';e.querySelector('.v').textContent=Math.round(v*100)+'%'}
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+if(st==='play')upd(dt);
+if(st!=='pause'){spawn(st==='play'?dt:dt*.4);move(dt)}
+if(st==='menu'||st==='result'||st==='pause')S.t+=dt*(st==='menu'?1:0);
+draw();hud();requestAnimationFrame(loop)}
+function bindLever(id,key){var el=$(id),tr=el.querySelector('.track'),drag=false;
+function set(e){var r=tr.getBoundingClientRect();T[key]=cl(1-(e.clientY-r.top)/r.height,0,1)}
+tr.addEventListener('pointerdown',function(e){e.preventDefault();drag=true;tr.setPointerCapture(e.pointerId);set(e)});
+tr.addEventListener('pointermove',function(e){if(drag)set(e)});
+['pointerup','pointercancel'].forEach(function(ev){tr.addEventListener(ev,function(){drag=false})});}
+bindLever('levD','d');bindLever('levA','a');
+var KM={w:'dU',s:'dD',ArrowUp:'aU',ArrowDown:'aD'};
+window.addEventListener('keydown',function(e){var k=KM[e.key];if(k){K[k]=1;e.preventDefault()}});
+window.addEventListener('keyup',function(e){var k=KM[e.key];if(k)K[k]=0});
+S=blank(LV[0]);S.d=.5;S.a=.5;S.temp=30;S.fire=30;S.draft=35;S.ox=.35;S.co=0;S.coT=0;menu();
+requestAnimationFrame(function(t){last=t;requestAnimationFrame(loop)});
+})();
+</script>
+</body>
+</html>
